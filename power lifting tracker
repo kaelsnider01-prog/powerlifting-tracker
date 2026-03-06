@@ -1,0 +1,106 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function PowerliftingTracker() {
+  const [water, setWater] = useState(0);
+  const [log, setLog] = useState([]);
+  const [lift, setLift] = useState("");
+  const [weight, setWeight] = useState("");
+  const [nextMax, setNextMax] = useState("");
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Notification.permission === "granted") {
+        new Notification("Hydration Reminder", {
+          body: "Drink some water and log it in your tracker!",
+        });
+      }
+    }, 1000 * 60 * 60);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const requestNotifications = () => {
+    Notification.requestPermission();
+  };
+
+  const addLift = () => {
+    if (!lift || !weight) return;
+
+    setLog([
+      ...log,
+      {
+        lift,
+        weight,
+        date: new Date().toLocaleDateString(),
+      },
+    ]);
+
+    setLift("");
+    setWeight("");
+  };
+
+  const addWater = () => {
+    setWater(water + 1);
+  };
+
+  return (
+    <div className="p-6 grid gap-6 max-w-xl mx-auto">
+      <Card className="rounded-2xl shadow">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-bold">Hydration Tracker</h2>
+          <p className="mt-2">Cups Today: {water}</p>
+          <Button className="mt-2" onClick={addWater}>+ Drink Water</Button>
+          <Button className="mt-2 ml-2" onClick={requestNotifications}>Enable Reminders</Button>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl shadow">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-bold">Log Lift</h2>
+
+          <input
+            className="border p-2 w-full mt-2"
+            placeholder="Lift (Squat / Bench / Deadlift)"
+            value={lift}
+            onChange={(e) => setLift(e.target.value)}
+          />
+
+          <input
+            className="border p-2 w-full mt-2"
+            placeholder="Weight Lifted"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+          />
+
+          <Button className="mt-2" onClick={addLift}>Add Lift</Button>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl shadow">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-bold">Next Max Goal</h2>
+          <input
+            className="border p-2 w-full mt-2"
+            placeholder="Next PR Target"
+            value={nextMax}
+            onChange={(e) => setNextMax(e.target.value)}
+          />
+          <p className="mt-2">Goal: {nextMax}</p>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl shadow">
+        <CardContent className="p-4">
+          <h2 className="text-xl font-bold">Workout Log</h2>
+          {log.map((entry, i) => (
+            <div key={i} className="border-b py-1">
+              {entry.date} - {entry.lift}: {entry.weight} lbs
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
